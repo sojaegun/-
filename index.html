@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 3분할 화면</title>
+  </head>
+  <body>
+    <header class="top">
+      <h1>AI 3분할 화면</h1>
+      <label class="mode">
+        보내는 방식
+        <select id="mode">
+          <option value="parallel">동시에 묻기 (세 AI에 같은 질문)</option>
+          <option value="chain">이어서 작업 (1 → 2 → 3 순서로 다듬기)</option>
+        </select>
+      </label>
+      <button id="open-keys" type="button">API 키 설정</button>
+    </header>
+
+    <main id="panes" class="panes"></main>
+
+    <form id="composer" class="composer">
+      <textarea id="prompt" rows="3" placeholder="질문을 입력하세요. Enter로 보내기, Shift+Enter로 줄바꿈"></textarea>
+      <div class="actions">
+        <button id="send" type="submit">보내기</button>
+        <button id="stop" type="button" disabled>멈추기</button>
+      </div>
+    </form>
+
+    <dialog id="keys">
+      <form method="dialog" class="keys-form">
+        <h2>API 키</h2>
+        <p class="note">키는 이 브라우저(localStorage)에만 저장되고, 각 AI 회사 서버로만 직접 전송됩니다.</p>
+        <label>Claude (Anthropic)<input id="key-claude" type="password" autocomplete="off" placeholder="sk-ant-..." /></label>
+        <label>ChatGPT (OpenAI)<input id="key-openai" type="password" autocomplete="off" placeholder="sk-..." /></label>
+        <label>Gemini (Google)<input id="key-gemini" type="password" autocomplete="off" placeholder="AIza..." /></label>
+        <div class="actions">
+          <button value="cancel" type="submit">취소</button>
+          <button id="save-keys" value="save" type="submit">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
