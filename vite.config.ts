@@ -1,4 +1,10 @@
 import { defineConfig } from "vite";
+import { viteSingleFile } from "vite-plugin-singlefile";
 
-// base "./" 로 두면 GitHub Pages 등 하위 경로에 그대로 올려도 동작합니다.
-export default defineConfig({ base: "./" });
+// `npm run build:file` (mode "file") 은 JS·CSS를 모두 HTML 한 장에 넣어
+// 설치 없이 더블클릭으로 열 수 있는 파일을 만듭니다.
+export default defineConfig(({ mode }) =>
+  mode === "file"
+    ? { base: "./", plugins: [viteSingleFile()], build: { outDir: "dist-file" } }
+    : { base: "./" },
+);

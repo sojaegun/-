@@ -16,11 +16,24 @@
 |---|---|---|---|
 | 1 | Claude (Anthropic) | `claude-opus-5-5` | `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` |
 | 2 | ChatGPT (OpenAI) | `gpt-6.2-astra` | `gpt-6.2-sol`, `gpt-6-luna` |
-| 3 | Gemini (Google) | `gemini-4-argon` | |
+| 3 | Gemini (Google) | `gemini-3.8-flash` | `gemini-4-argon` (결제가 연결된 키 필요) |
 
 모델 목록은 `src/providers.ts`의 `PROVIDERS`에서 바꿀 수 있습니다.
 
 ## 실행
+
+### 가장 쉬운 방법: 파일 하나로 열기
+
+```bash
+npm install
+npm run build:file   # dist-file/ai-3split.html 생성
+```
+
+만들어진 `ai-3split.html`을 더블클릭하면 브라우저에서 바로 열립니다. 이 파일만 따로 옮겨 써도 됩니다.
+
+> 저장소의 `index.html`을 그냥 열면 아무것도 동작하지 않습니다. 반드시 위처럼 만든 파일이나 개발 서버로 여세요.
+
+### 개발 서버
 
 ```bash
 npm install

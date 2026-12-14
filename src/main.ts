@@ -1,5 +1,5 @@
 import "./style.css";
-import { PROVIDERS, chat, type ProviderId, type Turn } from "./providers";
+import { PROVIDERS, chat, describeError, type ProviderId, type Turn } from "./providers";
 
 type Mode = "parallel" | "chain";
 
@@ -156,7 +156,7 @@ async function ask(pane: Pane, shownText: string, sentText: string, signal: Abor
       pane.status.textContent = "멈춤";
     } else {
       pane.status.textContent = "오류";
-      addMessage(pane, "error", err instanceof Error ? err.message : String(err));
+      addMessage(pane, "error", describeError(pane.provider, err));
     }
     throw err;
   }

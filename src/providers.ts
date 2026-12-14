@@ -42,7 +42,10 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     id: "gemini",
     name: "Gemini",
     keyHint: "AIza...",
-    models: [{ id: "gemini-4-argon", label: "Gemini 4 Argon (기본)" }],
+    models: [
+      { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (기본, 무료 키 가능)" },
+      { id: "gemini-4-argon", label: "Gemini 4 Argon (결제 연결된 키 필요)" },
+    ],
   },
 };
 
@@ -117,7 +120,8 @@ async function chatOpenAI(req: ChatRequest): Promise<ChatResult> {
 
 async function chatGemini(req: ChatRequest): Promise<ChatResult> {
   const { GoogleGenAI } = await import("@google/genai");
-  const ai = new GoogleGenAI({ apiKey: req.apiKey });
+  // Google 공식 문서의 Interactions API 주소(v1beta)에 맞춰 고정합니다.
+  const ai = new GoogleGenAI({ apiKey: req.apiKey, apiVersion: "v1beta" });
   const last = req.history[req.history.length - 1];
   const stream = await ai.interactions.create(
     {
@@ -136,6 +140,41 @@ async function chatGemini(req: ChatRequest): Promise<ChatResult> {
     else if (event.event_type === "error") throw new Error(JSON.stringify(event));
   }
   return { responseId: id };
+}
+
+/** 각 SDK의 오류에서 서버가 보낸 실제 메시지를 꺼내 한국어 안내를 붙입니다. */
+export function describeError(provider: ProviderId, err: unknown): string {
+  const e = err as { status?: number; statusCode?: number; body?: unknown; error?: unknown; message?: string };
+  const status = e?.status ?? e?.statusCode;
+  let detail = "";
+  // Gemini SDK는 message 대신 body(JSON 문자열)에 실제 오류를 담습니다.
+  const raw = typeof e?.body === "string" ? e.body : e?.error ? JSON.stringify(e.error) : "";
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+      detail = obj?.error?.message ?? obj?.message ?? "";
+    } catch {
+      detail = raw.slice(0, 300);
+    }
+  }
+  if (!detail) detail = e?.message ?? String(err);
+
+  const name = PROVIDERS[provider].name;
+  const text = `${detail}`.toLowerCase();
+  let hint = "";
+  if (status === 401 || text.includes("api key not valid") || text.includes("invalid x-api-key") || text.includes("incorrect api key")) {
+    hint = `${name} API 키가 올바르지 않아요. 'API 키 설정'에서 다시 확인해 주세요.`;
+  } else if (status === 429 || text.includes("quota") || text.includes("rate limit")) {
+    hint = "사용 한도를 넘었어요. 잠시 뒤 다시 시도하거나 결제·한도 설정을 확인해 주세요.";
+  } else if (status === 403 || text.includes("billing") || text.includes("permission")) {
+    hint = "이 키로는 이 모델을 쓸 권한이 없어요. 결제가 연결된 키가 필요하거나, 다른 모델을 골라 보세요.";
+  } else if (status === 404 || text.includes("not found")) {
+    hint = "이 모델을 찾을 수 없어요. 칸 위에서 다른 모델을 골라 보세요.";
+  } else if (!status) {
+    hint = "서버에 연결하지 못했어요. 인터넷 연결이나 회사·학교 방화벽을 확인해 주세요.";
+  }
+  return hint ? `${hint}\n(${status ? status + " " : ""}${detail})` : `${status ? status + " " : ""}${detail}`;
 }
 
 export function chat(provider: ProviderId, req: ChatRequest): Promise<ChatResult> {
