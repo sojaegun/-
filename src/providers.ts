@@ -15,15 +15,15 @@ export interface ProviderInfo {
   models: ModelOption[];
 }
 
-// 2026-12-10 기준 각 서비스의 최신 모델. 첫 번째가 기본값입니다.
+// 2026-12-28 기준 각 서비스의 최신 모델. 첫 번째가 기본값입니다.
 export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
   claude: {
     id: "claude",
     name: "Claude",
     keyHint: "sk-ant-...",
     models: [
-      { id: "claude-opus-5-5", label: "Claude Opus 5.5 (기본)" },
-      { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
+      { id: "claude-opus-5-6", label: "Claude Opus 5.6 (기본)" },
+      { id: "claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
       { id: "claude-haiku-5-5", label: "Claude Haiku 5.5" },
       { id: "claude-fable-5-2", label: "Claude Fable 5.2 (최고 성능)" },
     ],
@@ -33,7 +33,7 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     name: "ChatGPT",
     keyHint: "sk-...",
     models: [
-      { id: "gpt-6.2-astra", label: "GPT-6.2 Astra (기본)" },
+      { id: "gpt-6.3-astra", label: "GPT-6.3 Astra (기본)" },
       { id: "gpt-6.2-sol", label: "GPT-6.2 Sol" },
       { id: "gpt-6-luna", label: "GPT-6 Luna (저렴)" },
     ],
@@ -74,7 +74,7 @@ async function chatClaude(req: ChatRequest): Promise<ChatResult> {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic({ apiKey: req.apiKey, dangerouslyAllowBrowser: true });
   const messages: Anthropic.Beta.BetaMessageParam[] = req.history.map((t) => ({ role: t.role, content: t.text }));
-  const usesFallback = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2"].includes(req.model);
+  const usesFallback = ["claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2"].includes(req.model);
   const stream = client.beta.messages.stream(
     {
       model: req.model,

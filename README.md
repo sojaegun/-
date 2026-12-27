@@ -10,12 +10,12 @@
 - 실시간 스트리밍 답변, 멈추기 버튼, 칸별 "새 대화".
 - API 키는 이 브라우저(localStorage)에만 저장되고 각 회사 API로 직접 전송됩니다. 별도 서버가 없습니다.
 
-## 기본 모델 (2026-12-10 기준 최신)
+## 기본 모델 (2026-12-28 기준 최신)
 
 | 칸 | 서비스 | 기본 모델 | 함께 고를 수 있는 모델 |
 |---|---|---|---|
-| 1 | Claude (Anthropic) | `claude-opus-5-5` | `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2` |
-| 2 | ChatGPT (OpenAI) | `gpt-6.2-astra` | `gpt-6.2-sol`, `gpt-6-luna` |
+| 1 | Claude (Anthropic) | `claude-opus-5-6` | `claude-sonnet-5-6`, `claude-haiku-5-5`, `claude-fable-5-2` |
+| 2 | ChatGPT (OpenAI) | `gpt-6.3-astra` | `gpt-6.2-sol`, `gpt-6-luna` |
 | 3 | Gemini (Google) | `gemini-3.8-flash` | `gemini-4-argon` (결제가 연결된 키 필요) |
 
 모델 목록은 `src/providers.ts`의 `PROVIDERS`에서 바꿀 수 있습니다.
@@ -51,4 +51,4 @@ npm run build    # dist/ 에 정적 파일 생성 → GitHub Pages 등에 그대
 
 ## 사용 기술
 
-Vite 8 · TypeScript 7 · `@anthropic-ai/sdk` 1.19 · `openai` 7.72 (Responses API) · `@google/genai` 3.8 (Interactions API)
+Vite 8.4.6 · TypeScript 7.1.2 · `@anthropic-ai/sdk` 1.25.0 · `openai` 7.82.1 (Responses API) · `@google/genai` 3.12.0 (Interactions API)
